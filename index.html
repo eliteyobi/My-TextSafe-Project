@@ -1,0 +1,291 @@
+gr<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b2d">
+  <title>TextSafe - SMS Scam Detector</title>
+  <style>
+    :root {
+      color-scheme: green, red, black, white;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #17243b;
+      background: #0f301a;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body { margin: 0; min-width: 320px; }
+
+    .topbar {
+      background: #101b2d;
+      color: #fff;
+      padding: 18px max(24px, calc((100% - 1040px) / 2));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand { font-size: 19px; font-weight: 750; letter-spacing: .2px; }
+    .brand span { color: #67e3bd; }
+    .local-tag { color: #c8d3e2; font-size: 13px; }
+
+    main { width: min(920px, calc(100% - 32px)); margin: 42px auto 64px; }
+    .intro { margin-bottom: 26px; }
+    .eyebrow {
+      color: #087c68;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+    h1 { font-size: clamp(29px, 5vw, 42px); line-height: 1.12; margin: 10px 0; }
+    .intro p { color: #59677d; font-size: 16px; line-height: 1.6; margin: 0; max-width: 700px; }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e1e7f0;
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(27, 44, 71, .06);
+      padding: clamp(18px, 4vw, 30px);
+    }
+
+    label { display: block; font-size: 15px; font-weight: 750; margin-bottom: 10px; }
+    .hint { color: #64728a; font-size: 13px; margin: -4px 0 12px; }
+    textarea {
+      width: 100%;
+      min-height: 148px;
+      resize: vertical;
+      border: 1px solid #cbd5e3;
+      border-radius: 10px;
+      padding: 14px;
+      color: #17243b;
+      font: inherit;
+      line-height: 1.5;
+    }
+    textarea:focus { outline: 3px solid rgba(19, 151, 124, .18); border-color: #13977c; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    button {
+      border: 0;
+      border-radius: 9px;
+      padding: 11px 16px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    button:focus-visible { outline: 3px solid #76d9c2; outline-offset: 2px; }
+    .primary { color: #fff; background: #087c68; }
+    .primary:hover { background: #066553; }
+    .secondary { color: #263650; background: #edf1f7; }
+    .secondary:hover { background: #e1e8f1; }
+
+    .examples { margin: 23px 0 0; }
+    .examples h2 { font-size: 14px; margin: 0 0 10px; }
+    .example-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .example-list button { color: #34445e; background: #f4f6fa; border: 1px solid #e1e7f0; font-size: 12px; padding: 8px 11px; }
+
+    .result { margin-top: 20px; }
+    .result[hidden] { display: none; }
+    .result-box { border-radius: 12px; padding: 18px; border: 1px solid; }
+    .result-box.low { background: #effaf5; border-color: #b7e5d0; }
+    .result-box.medium { background: #fff8e8; border-color: #f0d48a; }
+    .result-box.high { background: #fff1f0; border-color: #f0b8b2; }
+    .result-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+    .result-heading h2 { margin: 0; font-size: 18px; }
+    .score { font-size: 13px; font-weight: 800; white-space: nowrap; }
+    .result-box p { margin: 9px 0 0; color: #394861; line-height: 1.5; }
+    .result-box h3 { font-size: 14px; margin: 17px 0 7px; }
+    .result-box ul { margin: 0; padding-left: 20px; color: #394861; line-height: 1.6; }
+    .next-step { border-top: 1px solid rgba(45, 59, 80, .14); padding-top: 12px; }
+
+    .how-it-works { margin-top: 22px; }
+    .how-it-works h2 { font-size: 18px; margin: 0 0 9px; }
+    .how-it-works p { color: #59677d; line-height: 1.6; margin: 0; }
+    .notice { margin-top: 18px; padding: 14px 16px; border-left: 4px solid #d6a53a; background: #fff9eb; color: #5b4b28; font-size: 13px; line-height: 1.55; }
+    footer { color: #68758a; text-align: center; padding: 0 16px 30px; font-size: 12px; }
+
+    @media (max-width: 560px) {
+      .topbar { padding: 16px; }
+      .local-tag { font-size: 11px; text-align: right; }
+      main { margin-top: 30px; }
+      .result-heading { display: block; }
+      .score { display: inline-block; margin-top: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Text<span>Safe</span></div>
+    <div class="local-tag">Prototype · Runs in your browser</div>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div class="eyebrow">Pause. Check. Then act.</div>
+      <h1 id="page-title">Could this text be a scam?</h1>
+      <p>Paste a message to check for common warning signs, including suspicious links, requests for private codes, and mobile-money reversal pressure.</p>
+    </section>
+
+    <section class="card" aria-label="Message checker">
+      <label for="message">Message to check</label>
+      <p class="hint">Use a sample message. Do not paste real PINs, OTPs, account details, or private conversations.</p>
+      <textarea id="message" maxlength="2000" placeholder="Paste or type a message here (up to 2,000 characters)..."></textarea>
+      <div class="actions">
+        <button class="primary" id="check-button" type="button">Check message</button>
+        <button class="secondary" id="clear-button" type="button">Clear</button>
+      </div>
+
+      <div class="examples" aria-labelledby="examples-title">
+        <h2 id="examples-title">Try a sample</h2>
+        <div class="example-list">
+          <button type="button" data-example="Urgent: your mobile money account will be blocked today. Confirm your PIN at http://account-verify.example.net">Urgent account warning</button>
+          <button type="button" data-example="I sent money to your number by mistake. Reverse the transaction now and send me a screenshot.">Reversal pressure</button>
+          <button type="button" data-example="Your verification code is 482913. Do not share it with anyone.">Ordinary security notice</button>
+        </div>
+      </div>
+ 
+      <section class="result" id="result" aria-live="polite" hidden>
+        <div class="result-box" id="result-box">
+          <div class="result-heading">
+            <h2 id="result-title"></h2>
+            <div class="score" id="result-score"></div>
+          </div>
+          <p id="result-summary"></p>
+          <h3>Signals found</h3>
+          <ul id="signals"></ul>
+          <h3>What to do</h3>
+          <p class="next-step" id="advice"></p>
+        </div>
+      </section>
+
+      <section class="how-it-works">
+        <h2>How this prototype decides</h2>
+        <p>It looks for a short list of risky patterns and adds points for each match. The score is a teaching aid, not a probability. This first version uses transparent rules; it does not train a machine-learning model.</p>
+      </section>
+      <div class="notice"><strong>Important:</strong> A low score does not prove a message is safe, and a high score does not prove it is a scam. Never share a PIN or one-time code. Verify unexpected payment claims using your provider's official app or a trusted phone number, not contact details in the message.</div>
+    </section>
+  </main>
+  <footer>Student project prototype · No messages are uploaded or saved</footer>
+
+  <script>
+    const messageInput = document.querySelector("#message");
+    const result = document.querySelector("#result");
+    const resultBox = document.querySelector("#result-box");
+    const resultTitle = document.querySelector("#result-title");
+    const resultScore = document.querySelector("#result-score");
+    const resultSummary = document.querySelector("#result-summary");
+    const signalsList = document.querySelector("#signals");
+    const advice = document.querySelector("#advice");
+
+    const rules = [
+      {
+        pattern: /\b(pin|password|passcode|one[- ]time code|otp|verification code)\b/i,
+        points: 35,
+        signal: "Mentions a PIN, password, OTP, or verification code.",
+        category: "credential request"
+      },
+      {
+        pattern: /\b(send|share|reply with|provide|enter|confirm|verify)\b.{0,45}\b(pin|password|passcode|otp|code)\b/i,
+        points: 40,
+        signal: "Appears to ask the recipient to provide a private code or credential.",
+        category: "credential request"
+      },
+      {
+        pattern: /\b(reverse|refund|send back|return)\b.{0,55}\b(money|payment|transaction|cash|funds)\b|\b(money|payment|transaction|cash|funds)\b.{0,55}\b(reverse|refund|send back|return)\b/i,
+        points: 30,
+        signal: "Pressures the recipient to reverse or return a payment.",
+        category: "reversal pressure"
+      },
+      {
+        pattern: /\b(urgent|immediately|right now|within \d+ (minutes?|hours?)|act now|today only|final warning)\b/i,
+        points: 15,
+        signal: "Uses urgency or a deadline to push quick action.",
+        category: "urgency"
+      },
+      {
+        pattern: /\b(click|open|visit|tap|follow)\b.{0,35}\b(link|url|website|here)\b|https?:\/\/\S+/i,
+        points: 15,
+        signal: "Contains a link or tells the recipient to visit a website.",
+        category: "link"
+      },
+       {
+        pattern: /\b(blocked|suspended|locked|account will close|account deactivated)\b/i,
+        points: 10,
+        signal: "Threatens account suspension or loss of access.",
+        category: "account threat"
+      },
+      {
+        pattern: /\b(screenshot|proof of payment|payment confirmation)\b/i,
+        points: 10,
+        signal: "Requests payment proof or a screenshot.",
+        category: "payment proof"
+      }
+    ];
+
+    function inspectMessage(text) {
+      const matches = rules.filter((rule) => rule.pattern.test(text));
+      const rawScore = matches.reduce((total, rule) => total + rule.points, 0);
+      const score = Math.min(rawScore, 100);
+      let level = "Low";
+      if (score >= 55) level = "High";
+      else if (score >= 25) level = "Medium";
+      return { matches, score, level };
+    }
+
+    function renderResult(text) {
+      if (!text.trim()) {
+        messageInput.focus();
+        return;
+      }
+
+      const { matches, score, level } = inspectMessage(text);
+      resultBox.className = `result-box ${level.toLowerCase()}`;
+      resultTitle.textContent = `${level} risk indicators`;
+      resultScore.textContent = `Rule score: ${score}/100`;
+      resultSummary.textContent = matches.length
+        ? `The checker found ${matches.length} signal${matches.length === 1 ? "" : "s"}. Review them below; this is not a verdict.`
+        : "No patterns from this small rule list were found. That does not guarantee the message is safe.";
+
+      signalsList.replaceChildren();
+      if (matches.length) {
+        for (const match of matches) {
+          const item = document.createElement("li");
+          item.textContent = match.signal;
+          signalsList.append(item);
+        }
+      } else {
+        const item = document.createElement("li");
+        item.textContent = "No known warning pattern matched.";
+        signalsList.append(item);
+      }
+
+      advice.textContent = level === "High"
+        ? "Do not click links, send money, or share private codes. Contact the mobile-money provider through its official app or a trusted number."
+        : level === "Medium"
+          ? "Pause before responding. Verify the claim independently, especially if it involves money, account access, or a link."
+          : "Still be cautious. Do not share a PIN or OTP, and verify unexpected requests through an official channel.";
+      result.hidden = false;
+    }
+
+    document.querySelector("#check-button").addEventListener("click", () => {
+      renderResult(messageInput.value);
+    });
+
+    document.querySelector("#clear-button").addEventListener("click", () => {
+      messageInput.value = "";
+      result.hidden = true;
+      messageInput.focus();
+    });
+
+    document.querySelectorAll("[data-example]").forEach((button) => {
+      button.addEventListener("click", () => {
+        messageInput.value = button.dataset.example;
+        renderResult(messageInput.value);
+      });
+    });
+  </script>
+</body>
+</html>
